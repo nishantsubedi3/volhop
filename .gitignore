@@ -1,0 +1,37 @@
+# Rust
+/target/
+**/*.rs.bk
+
+# Android / Gradle / C++ (Oboe/NDK)
+apps/android/.gradle/
+apps/android/.kotlin/
+apps/android/build/
+apps/android/app/build/
+apps/android/app/.cxx/
+apps/android/local.properties
+apps/android/.idea/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.jks
+*.keystore
+*.so
+
+# Arch packaging build artifacts
+packaging/arch/pkg/
+packaging/arch/src/
+packaging/arch/*.pkg.tar.*
+packaging/arch/*.tar.gz
+
+# Editor / OS junk
+.vscode/
+.idea/
+.DS_Store
+*.swp
+*.swo
+*~
+
+# Local configs / logs / secrets
+.env
+*.log

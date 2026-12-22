@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Volhop</string>
+    <string name="notif_channel_name">Hybrid Audio Stream</string>
+    <string name="notif_channel_desc">Live status, transport switching, and stop controls</string>
+</resources>

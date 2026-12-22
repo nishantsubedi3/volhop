@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#182234"/>
+      <stop offset="55%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#0B0F17"/>
+    </linearGradient>
+    <radialGradient id="wifiGlow" cx="24%" cy="50%" r="42%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="btGlow" cx="76%" cy="50%" r="42%">
+      <stop offset="0%" stop-color="#A78BFA" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#A78BFA" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="centerGlow" cx="50%" cy="50%" r="28%">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="waveGrad" gradientUnits="userSpaceOnUse" x1="256" y1="364" x2="256" y2="148">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="55%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#A78BFA"/>
+    </linearGradient>
+    <linearGradient id="rimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.60"/>
+      <stop offset="50%" stop-color="#25324A" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#A78BFA" stop-opacity="0.60"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded squircle background -->
+  <rect x="20" y="20" width="472" height="472" rx="108" fill="url(#bgGrad)"/>
+  <rect x="20" y="20" width="472" height="472" rx="108" fill="url(#wifiGlow)"/>
+  <rect x="20" y="20" width="472" height="472" rx="108" fill="url(#btGlow)"/>
+  <rect x="20" y="20" width="472" height="472" rx="108" fill="url(#centerGlow)"/>
+  <rect x="26" y="26" width="460" height="460" rx="102" fill="none" stroke="url(#rimGrad)" stroke-width="6"/>
+
+  <!-- Left: Wi-Fi arcs (#38BDF8) opening toward waveform -->
+  <g fill="none" stroke="#38BDF8" stroke-width="20" stroke-linecap="round">
+    <path d="M 110 180 A 98 98 0 0 0 110 332"/>
+    <path d="M 146 212 A 56 56 0 0 0 146 300"/>
+  </g>
+  <circle cx="170" cy="256" r="11" fill="#38BDF8"/>
+
+  <!-- Center: 5-bar hybrid audio waveform (#34D399 -> #38BDF8 -> #A78BFA) -->
+  <g fill="url(#waveGrad)">
+    <rect x="200" y="218" width="16" height="76" rx="8"/>
+    <rect x="224" y="178" width="16" height="156" rx="8"/>
+    <rect x="248" y="144" width="16" height="224" rx="8"/>
+    <rect x="272" y="178" width="16" height="156" rx="8"/>
+    <rect x="296" y="218" width="16" height="76" rx="8"/>
+  </g>
+
+  <!-- Right: Stylized Bluetooth rune (#A78BFA) -->
+  <g fill="none" stroke="#A78BFA" stroke-width="19" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 372 154 L 372 358"/>
+    <path d="M 372 154 L 424 205 L 338 292"/>
+    <path d="M 372 358 L 424 307 L 338 220"/>
+  </g>
+</svg>

@@ -1,0 +1,46 @@
+# Maintainer: Nishant <local>
+pkgname=volhop
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Volhop — bidirectional hybrid Wi-Fi UDP + Classic Bluetooth RFCOMM low-latency audio bridge'
+arch=('x86_64')
+url='https://localhost/volhop'
+license=('MIT')
+depends=(
+  'gtk4'
+  'libadwaita'
+  'opus'
+  'pipewire'
+  'pipewire-pulse'
+  'qrencode'
+  'zbar'
+  'bluez'
+  'hicolor-icon-theme'
+)
+makedepends=('cargo' 'librsvg')
+options=('!lto' '!debug')
+
+build() {
+  local root_dir="$startdir/../.."
+  cd "$root_dir"
+  cargo build --release -p volhop --offline
+}
+
+package() {
+  local root_dir="$startdir/../.."
+
+  install -Dm755 "$root_dir/target/release/volhop" \
+    "$pkgdir/usr/bin/volhop"
+
+  install -Dm644 "$startdir/io.volhop.Desktop.desktop" \
+    "$pkgdir/usr/share/applications/io.volhop.Desktop.desktop"
+
+  install -Dm644 "$root_dir/assets/logo.svg" \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/io.volhop.Desktop.svg"
+
+  for sz in 48 128 256 512; do
+    install -d "$pkgdir/usr/share/icons/hicolor/${sz}x${sz}/apps"
+    rsvg-convert -w "$sz" -h "$sz" "$root_dir/assets/logo.svg" \
+      -o "$pkgdir/usr/share/icons/hicolor/${sz}x${sz}/apps/io.volhop.Desktop.png"
+  done
+}

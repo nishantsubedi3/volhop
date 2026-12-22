@@ -1,0 +1,161 @@
+/* Volhop dark palette matching plan.html color semantics */
+window,
+.bta-window {
+  background-color: #0b0f17;
+  color: #e6edf7;
+}
+
+headerbar {
+  background-color: #0e1420;
+  border-bottom: 1px solid #25324a;
+  color: #e6edf7;
+}
+
+.bta-card {
+  background-color: #111827;
+  border: 1px solid #25324a;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.bta-card-wifi {
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.bta-card-bt {
+  border-color: rgba(167, 139, 250, 0.45);
+}
+
+.bta-subcard {
+  background-color: #0e1420;
+  border: 1px solid #1c273b;
+  border-radius: 9px;
+  padding: 10px 12px;
+}
+
+.bta-title {
+  font-weight: 700;
+  font-size: 16px;
+  color: #e6edf7;
+}
+
+.bta-section-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+}
+
+.bta-muted {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.bta-mono {
+  font-family: monospace;
+}
+
+.bta-score-big {
+  font-family: monospace;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.bta-wifi { color: #38bdf8; }
+.bta-bt { color: #a78bfa; }
+.bta-dsp { color: #34d399; }
+.bta-warn { color: #fbbf24; }
+.bta-crit { color: #fb7185; }
+
+.bta-banner-ok {
+  background-color: rgba(52, 211, 153, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.bta-banner-warn {
+  background-color: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.bta-banner-crit {
+  background-color: rgba(251, 113, 133, 0.15);
+  border: 1px solid rgba(251, 113, 133, 0.5);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.bta-pill {
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: monospace;
+}
+
+.bta-pill-ok {
+  background-color: rgba(52, 211, 153, 0.15);
+  color: #34d399;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+}
+
+.bta-pill-crit {
+  background-color: rgba(251, 113, 133, 0.15);
+  color: #fb7185;
+  border: 1px solid rgba(251, 113, 133, 0.35);
+}
+
+.bta-pill-wifi {
+  background-color: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.bta-pill-bt {
+  background-color: rgba(167, 139, 250, 0.15);
+  color: #a78bfa;
+  border: 1px solid rgba(167, 139, 250, 0.35);
+}
+
+progressbar.wifi-bar trough,
+progressbar.bt-bar trough,
+progressbar.dsp-bar trough {
+  min-height: 8px;
+  border-radius: 999px;
+  background-color: #1a2438;
+}
+
+progressbar.wifi-bar progress {
+  min-height: 8px;
+  border-radius: 999px;
+  background-color: #38bdf8;
+}
+
+progressbar.bt-bar progress {
+  min-height: 8px;
+  border-radius: 999px;
+  background-color: #a78bfa;
+}
+
+progressbar.dsp-bar progress {
+  min-height: 8px;
+  border-radius: 999px;
+  background-color: #34d399;
+}
+
+button.bta-seg-active {
+  background-color: rgba(56, 189, 248, 0.2);
+  border: 1px solid #38bdf8;
+  color: #e0f2fe;
+  font-weight: 700;
+}
+
+button.bta-seg-active-bt {
+  background-color: rgba(167, 139, 250, 0.2);
+  border: 1px solid #a78bfa;
+  color: #ede9fe;
+  font-weight: 700;
+}

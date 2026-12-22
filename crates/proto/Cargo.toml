@@ -1,0 +1,10 @@
+[package]
+name = "volhop_proto"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Wire protocol header, control messages, and shared telemetry schema for Volhop"
+
+[dependencies]
+serde.workspace = true
+thiserror.workspace = true

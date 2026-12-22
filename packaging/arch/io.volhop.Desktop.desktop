@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Volhop
+Comment=Hybrid Wi-Fi & Bluetooth Low-Latency Audio Bridge
+Exec=/usr/bin/volhop
+Icon=io.volhop.Desktop
+Terminal=false
+Categories=AudioVideo;Audio;Network;
+Keywords=bluetooth;wifi;audio;pipewire;streaming;volhop;
+StartupWMClass=io.volhop.Desktop

@@ -1,0 +1,17 @@
+[package]
+name = "volhop_net"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Probing cadence, 0-100 transport scoring, hysteresis arbiter, live UDP + BlueZ RFCOMM transports, and mock telemetry"
+
+[dependencies]
+volhop_dsp = { path = "../dsp" }
+volhop_proto = { path = "../proto" }
+libc.workspace = true
+parking_lot.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+zbus.workspace = true

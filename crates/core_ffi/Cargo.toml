@@ -1,0 +1,16 @@
+[package]
+name = "volhop_core_ffi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Stable C-ABI boundary exposing libaudio_core ring buffers and telemetry snapshots"
+
+[lib]
+name = "audio_core"
+crate-type = ["rlib", "cdylib", "staticlib"]
+
+[dependencies]
+volhop_dsp = { path = "../dsp" }
+volhop_net = { path = "../net" }
+volhop_proto = { path = "../proto" }
+serde_json.workspace = true

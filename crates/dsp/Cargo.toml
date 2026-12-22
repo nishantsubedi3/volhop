@@ -1,0 +1,13 @@
+[package]
+name = "volhop_dsp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Lock-free SPSC ring buffer, Opus/PCM codecs, adaptive jitter buffer, and PI ASRC"
+
+[dependencies]
+volhop_proto = { path = "../proto" }
+thiserror.workspace = true
+
+[build-dependencies]
+pkg-config.workspace = true
