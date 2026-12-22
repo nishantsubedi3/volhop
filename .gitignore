@@ -1,37 +1,66 @@
-# Rust
+# Rust / Native
 /target/
 **/*.rs.bk
+*.o
+*.a
+*.dylib
+*.dll
+perf.data*
 
-# Android / Gradle / C++ (Oboe/NDK)
+# Android / Gradle / C++ (Oboe/NDK) / Signing
 apps/android/.gradle/
 apps/android/.kotlin/
 apps/android/build/
 apps/android/app/build/
+apps/android/app/release/
 apps/android/app/.cxx/
 apps/android/local.properties
 apps/android/.idea/
+.cxx/
+.externalNativeBuild/
+captures/
+*.iml
 *.apk
 *.aab
 *.ap_
 *.dex
+*.idsig
+*.hprof
 *.jks
 *.keystore
+*.p12
+*.pem
+*.key
 *.so
+keystore.properties
+signing.properties
 
-# Arch packaging build artifacts
+# Arch packaging & release artifacts
 packaging/arch/pkg/
 packaging/arch/src/
 packaging/arch/*.pkg.tar.*
-packaging/arch/*.tar.gz
+packaging/arch/*.tar.*
+packaging/arch/*.sig
+SHA256SUMS*
+*.sha256
 
-# Editor / OS junk
+# Editor / OS / Temp junk
 .vscode/
 .idea/
+.fleet/
+.direnv/
 .DS_Store
+Thumbs.db
+Desktop.ini
 *.swp
 *.swo
+*.orig
+*.rej
+*.bak
+*.tmp
 *~
 
 # Local configs / logs / secrets
 .env
+.env.*
 *.log
