@@ -1,0 +1,267 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Optional tag name to publish a GitHub Release for (leave blank for build-only)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-linux:
+    name: Build Linux (x86_64 tarball)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install system build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libpipewire-0.3-dev \
+            libpulse-dev \
+            libopus-dev \
+            libgtk-4-dev \
+            libadwaita-1-dev \
+            libdbus-1-dev \
+            pkg-config \
+            cmake \
+            clang
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo registry and build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: linux-x86_64
+
+      - name: Build volhop release binary
+        run: cargo build --release --locked -p volhop
+
+      - name: Package volhop-linux-x86_64.tar.gz
+        run: |
+          STAGE_DIR="${RUNNER_TEMP}/volhop-linux-x86_64"
+          mkdir -p "${STAGE_DIR}" dist
+          cp target/release/volhop "${STAGE_DIR}/"
+          for file in LICENSE README.md assets/logo.svg packaging/arch/io.volhop.Desktop.desktop; do
+            if [ -f "${file}" ]; then
+              cp "${file}" "${STAGE_DIR}/"
+            fi
+          done
+          tar -C "${RUNNER_TEMP}" -czf dist/volhop-linux-x86_64.tar.gz volhop-linux-x86_64
+          ls -lh dist/volhop-linux-x86_64.tar.gz
+
+      - name: Upload Linux tarball artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: volhop-linux-x86_64
+          path: dist/volhop-linux-x86_64.tar.gz
+          if-no-files-found: error
+
+  build-arch:
+    name: Build Arch Linux (.pkg.tar.zst)
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    env:
+      CARGO_HOME: /tmp/cargo-home
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Arch build dependencies
+        run: |
+          pacman -Syu --noconfirm --needed \
+            base-devel \
+            git \
+            rust \
+            pipewire \
+            pipewire-pulse \
+            libpulse \
+            opus \
+            gtk4 \
+            libadwaita \
+            dbus \
+            pkgconf \
+            cmake \
+            librsvg \
+            qrencode \
+            zbar \
+            bluez \
+            hicolor-icon-theme
+
+      - name: Cache Cargo registry and build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: arch-x86_64
+          cache-on-failure: true
+
+      - name: Build Arch package as non-root builder
+        run: |
+          useradd -m -s /bin/bash builder
+          echo "builder ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/builder
+          chmod 440 /etc/sudoers.d/builder
+
+          rm -rf /tmp/volhop-src
+          cp -a "${GITHUB_WORKSPACE}" /tmp/volhop-src
+          mkdir -p "${CARGO_HOME}"
+          chown -R builder:builder /tmp/volhop-src "${CARGO_HOME}"
+
+          # Pre-fetch locked crates because packaging/arch/PKGBUILD builds with --offline.
+          su - builder -c "cd /tmp/volhop-src && CARGO_HOME='${CARGO_HOME}' cargo fetch --locked"
+          su - builder -c "cd /tmp/volhop-src/packaging/arch && CARGO_HOME='${CARGO_HOME}' makepkg -s --noconfirm"
+
+          mkdir -p "${GITHUB_WORKSPACE}/dist"
+          cp /tmp/volhop-src/packaging/arch/*.pkg.tar.zst "${GITHUB_WORKSPACE}/dist/"
+          ls -lh "${GITHUB_WORKSPACE}/dist/"*.pkg.tar.zst
+
+      - name: Upload Arch package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: volhop-arch-x86_64
+          path: dist/*.pkg.tar.zst
+          if-no-files-found: error
+
+  build-android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK Platform 35, Build-Tools, and NDK
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager \
+            "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "ndk;27.2.12479018"
+          echo "ANDROID_NDK_HOME=${ANDROID_HOME}/ndk/27.2.12479018" >> "${GITHUB_ENV}"
+
+      - name: Install Rust toolchain with Android targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+
+      - name: Cache Cargo registry and NDK build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: android-ndk
+
+      - name: Install cargo-ndk
+        uses: taiki-e/install-action@cargo-ndk
+
+      - name: Cross-compile volhop_core_ffi into jniLibs
+        run: |
+          mkdir -p apps/android/app/src/main/jniLibs
+          cargo ndk \
+            -t arm64-v8a \
+            -t armeabi-v7a \
+            -t x86_64 \
+            -o apps/android/app/src/main/jniLibs \
+            build --release --locked -p volhop_core_ffi
+          find apps/android/app/src/main/jniLibs -name "*.so" -exec ls -lh {} +
+
+      - name: Set up Gradle 8.13 with caching
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.13"
+
+      - name: Build Android APK (signed release or debug fallback)
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          mkdir -p dist
+          if [ -x apps/android/gradlew ]; then
+            GRADLE_CMD="./gradlew"
+          else
+            GRADLE_CMD="gradle"
+          fi
+
+          if [ -n "${ANDROID_KEYSTORE_BASE64}" ] && \
+             [ -n "${ANDROID_KEYSTORE_PASSWORD}" ] && \
+             [ -n "${ANDROID_KEY_ALIAS}" ] && \
+             [ -n "${ANDROID_KEY_PASSWORD}" ]; then
+            echo "Signing secrets detected — building signed release APK"
+            (cd apps/android && "${GRADLE_CMD}" :app:assembleRelease)
+
+            KEYSTORE_FILE="${RUNNER_TEMP}/release.jks"
+            trap 'rm -f "${KEYSTORE_FILE}"' EXIT
+            printf '%s' "${ANDROID_KEYSTORE_BASE64}" | base64 --decode > "${KEYSTORE_FILE}"
+
+            BUILD_TOOLS="${ANDROID_HOME}/build-tools/35.0.0"
+            UNSIGNED_APK="apps/android/app/build/outputs/apk/release/app-release-unsigned.apk"
+            ALIGNED_APK="${RUNNER_TEMP}/volhop-aligned.apk"
+
+            "${BUILD_TOOLS}/zipalign" -v -p 4 "${UNSIGNED_APK}" "${ALIGNED_APK}"
+            "${BUILD_TOOLS}/apksigner" sign \
+              --ks "${KEYSTORE_FILE}" \
+              --ks-pass "env:ANDROID_KEYSTORE_PASSWORD" \
+              --ks-key-alias "${ANDROID_KEY_ALIAS}" \
+              --key-pass "env:ANDROID_KEY_PASSWORD" \
+              --out dist/volhop-android-release.apk \
+              "${ALIGNED_APK}"
+          else
+            echo "No complete Android signing secrets configured — falling back to debug APK"
+            (cd apps/android && "${GRADLE_CMD}" :app:assembleDebug)
+            cp apps/android/app/build/outputs/apk/debug/app-debug.apk dist/volhop-android-debug.apk
+          fi
+          ls -lh dist/*.apk
+
+      - name: Upload Android APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: volhop-android-apk
+          path: dist/*.apk
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs:
+      - build-linux
+      - build-arch
+      - build-android
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.tag != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+          merge-multiple: true
+
+      - name: Generate SHA256 checksums
+        run: |
+          cd release-artifacts
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create or update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          files: release-artifacts/*
