@@ -64,6 +64,3 @@ Desktop.ini
 .env
 .env.*
 *.log
-
-
-.gitignore
